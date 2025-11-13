@@ -1,0 +1,5 @@
+**/venv/
+yellow_tripdata_2025-01.csv
+yellow_tripdata_2025-01.parquet
+data_to_csv.duckdb
+.DS_Store

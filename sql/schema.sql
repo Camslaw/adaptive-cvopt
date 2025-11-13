@@ -1,0 +1,22 @@
+CREATE TABLE trips (
+  vendorid                smallint,
+  tpep_pickup_datetime    timestamp,
+  tpep_dropoff_datetime   timestamp,
+  passenger_count         smallint,
+  trip_distance           double precision,
+  ratecodeid              smallint,
+  store_and_fwd_flag      char(1),
+  pu_location_id          integer,
+  do_location_id          integer,
+  payment_type            smallint,
+  fare_amount             numeric(10,2),
+  extra                   numeric(10,2),
+  mta_tax                 numeric(10,2),
+  tip_amount              numeric(10,2),
+  tolls_amount            numeric(10,2),
+  improvement_surcharge   numeric(10,2),
+  total_amount            numeric(10,2),
+  congestion_surcharge    numeric(10,2),
+  airport_fee             numeric(10,2),
+  cbd_congestion_fee      numeric(10,2)
+);
