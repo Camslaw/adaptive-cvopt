@@ -6,7 +6,7 @@ This project evaluates three sampling strategies for Approximate Query Processin
 - **CVOPT Sampling**
 - **Adaptive CVOPT (improved method)**
 
-The goal is to compare accuracy, error behavior, and performance across these sampling strategies.
+The goal is to develop our own Adaptive CVOPT method and compare accuracy, error behavior, and performance across these sampling strategies.
 
 ## Dataset
 
@@ -26,20 +26,23 @@ After converting the dataset to CSV, open **pgAdmin** and execute all SQL files 
 
 1. **drop.sql**
 2. **schema.sql**
-3. Now, manually import the csv data file to the trips table. enable headers, and set escape to "
+3. Import the CSV data file into the trips table.  
+    - enable headers
+    - set escape to "
 4. **exact_baseline.sql**
 5. **bernoulli_baseline.sql**
 6. **cvopt_baseline.sql**
 7. **adaptive_cvopt.sql**
-8. **compare_average.sql**
-9. **compare_payment.sql**
+8. **compare_payment.sql**
+9. **performance.sql** 
+    - Individually select and execute each query in the file
 
 ## Outputs
 
 - All SQL outputs were manually exported from pgAdmin to CSV files and stored under:  
-  **`results/`**
-- Each Python script generates its corresponding plot from the CSV results.  
-  Output plot images are also saved inside **`results/`**.
+  **`results/error`** and **`results/speed`**
+- Each Python comparison script generates its corresponding plot from the CSV results.  
+  Output plot images are also saved inside **`results/plots`**.
 
 ## Contributors
 
