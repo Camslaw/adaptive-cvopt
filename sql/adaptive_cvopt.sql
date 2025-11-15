@@ -10,17 +10,13 @@ DROP TABLE IF EXISTS public.adapt_tails       CASCADE;
 DROP TABLE IF EXISTS public.adapt_bodies      CASCADE;
 DROP TABLE IF EXISTS public.p99_by_group      CASCADE;
 
-------------------------------------------------------------
--- Exact baseline view
-------------------------------------------------------------
+-- exact baseline view
 CREATE OR REPLACE VIEW public.exact_avg_by_payment AS
 SELECT payment_type, AVG(total_amount) AS exact_avg
 FROM public.trips
 GROUP BY payment_type;
 
-------------------------------------------------------------
--- Adaptive split: p99 tails exact + ratio estimator on bodies
-------------------------------------------------------------
+-- adaptive split: p99 tails exact + ratio estimator on bodies
 
 -- p99 cutoff per payment_type
 CREATE TABLE public.p99_by_group AS
@@ -29,28 +25,28 @@ SELECT payment_type,
 FROM public.trips
 GROUP BY payment_type;
 
--- All body records (below p99)
+-- all body records (below p99)
 CREATE TABLE public.adapt_bodies AS
 SELECT t.*
 FROM public.trips t
 JOIN public.p99_by_group p USING (payment_type)
 WHERE t.total_amount < p.p99;
 
--- All tail records (>= p99)
+-- all tail records (>= p99)
 CREATE TABLE public.adapt_tails AS
 SELECT t.*
 FROM public.trips t
 JOIN public.p99_by_group p USING (payment_type)
 WHERE t.total_amount >= p.p99;
 
--- CVOPT sample restricted to bodies
+-- cvopt sample restricted to bodies
 CREATE TABLE public.adapt_bodies_cvopt AS
 SELECT s.*
 FROM public.trips_cvopt_sample s
 JOIN public.p99_by_group p USING (payment_type)
 WHERE s.total_amount < p.p99;
 
--- (optional but helpful) indexes for adaptive tables
+-- indexes for adaptive tables
 CREATE INDEX IF NOT EXISTS adapt_bodies_payment_idx
   ON public.adapt_bodies(payment_type);
 
@@ -61,12 +57,12 @@ CREATE INDEX IF NOT EXISTS adapt_bodies_cvopt_payment_idx
   ON public.adapt_bodies_cvopt(payment_type);
 
 
--- Drop old stats if they exist
+-- drop old stats if they exist
 DROP TABLE IF EXISTS public.adapt_body_stats       CASCADE;
 DROP TABLE IF EXISTS public.adapt_tail_stats       CASCADE;
 DROP TABLE IF EXISTS public.adapt_sample_stats     CASCADE;
 
--- Precompute body counts per group
+-- precompute body counts per group
 CREATE TABLE public.adapt_body_stats AS
 SELECT
   payment_type,
@@ -74,7 +70,7 @@ SELECT
 FROM public.adapt_bodies
 GROUP BY payment_type;
 
--- Precompute tail counts and sums per group
+-- precompute tail counts and sums per group
 CREATE TABLE public.adapt_tail_stats AS
 SELECT
   payment_type,
@@ -83,7 +79,7 @@ SELECT
 FROM public.adapt_tails
 GROUP BY payment_type;
 
--- Precompute sample stats per group
+-- precompute sample stats per group
 CREATE TABLE public.adapt_sample_stats AS
 SELECT
   payment_type,
@@ -92,9 +88,7 @@ SELECT
 FROM public.adapt_bodies_cvopt
 GROUP BY payment_type;
 
-------------------------------------------------------------
--- Faster aggregation: avoid correlated subqueries
-------------------------------------------------------------
+-- faster aggregation, avoid correlated subqueries
 CREATE OR REPLACE VIEW public.approx_avg_by_payment_adaptive AS
 WITH pergrp AS (
   SELECT
@@ -120,9 +114,7 @@ SELECT
   ) / NULLIF(n_body + n_tail, 0) AS approx_avg
 FROM pergrp;
 
-------------------------------------------------------------
--- Final comparison view (used by compare_average.sql)
-------------------------------------------------------------
+-- final comparison view
 CREATE OR REPLACE VIEW public.adaptive_compare AS
 SELECT
   e.payment_type,
@@ -136,9 +128,7 @@ LEFT JOIN public.approx_avg_by_payment_cvopt    c USING (payment_type)
 LEFT JOIN public.approx_avg_by_payment_adaptive a USING (payment_type)
 ORDER BY e.payment_type;
 
-------------------------------------------------------------
--- Summary error metrics (like Bernoulli / CVOPT)
-------------------------------------------------------------
+-- summary error metrics
 SELECT
   ROUND(AVG(adaptive_rel_err_pct), 2) AS adaptive_mean_rel_err_pct,
   ROUND(MAX(adaptive_rel_err_pct), 2) AS adaptive_max_rel_err_pct

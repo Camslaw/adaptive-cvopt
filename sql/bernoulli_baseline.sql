@@ -1,8 +1,6 @@
 SELECT setseed(0.42);
 
-------------------------------------------------------------
--- Clean up old objects
-------------------------------------------------------------
+-- clean up old objects
 DROP VIEW  IF EXISTS approx_avg_by_payment_1p  CASCADE;
 DROP VIEW  IF EXISTS approx_avg_by_payment_5p  CASCADE;
 DROP VIEW  IF EXISTS approx_avg_by_payment_10p CASCADE;
@@ -15,9 +13,7 @@ DROP TABLE IF EXISTS trips_sample_1p           CASCADE;
 DROP TABLE IF EXISTS trips_sample_5p           CASCADE;
 DROP TABLE IF EXISTS trips_sample_10p          CASCADE;
 
-------------------------------------------------------------
--- Build Bernoulli samples
-------------------------------------------------------------
+-- build bernoulli samples
 CREATE TABLE trips_sample_1p  AS
 SELECT * FROM trips WHERE random() < 0.01;
 
@@ -36,9 +32,7 @@ CREATE INDEX IF NOT EXISTS trips_sample_5p_payment_idx
 CREATE INDEX IF NOT EXISTS trips_sample_10p_payment_idx
   ON trips_sample_10p(payment_type);
 
-------------------------------------------------------------
--- Precompute per-group stats for each sample (offline)
-------------------------------------------------------------
+-- precompute per-group stats for each sample (offline)
 CREATE TABLE trips_sample_1p_stats AS
 SELECT
   payment_type,
@@ -63,9 +57,7 @@ SELECT
 FROM trips_sample_10p
 GROUP BY payment_type;
 
-------------------------------------------------------------
--- Views: AVG from precomputed stats
-------------------------------------------------------------
+-- views for AVG from precomputed stats
 CREATE OR REPLACE VIEW approx_avg_by_payment_1p AS
 SELECT
   payment_type,
@@ -84,9 +76,7 @@ SELECT
   sum_sample / NULLIF(n_sample, 0) AS approx_avg
 FROM trips_sample_10p_stats;
 
-------------------------------------------------------------
--- Per-group relative error vs exact
-------------------------------------------------------------
+-- per group relative error vs exact
 SELECT '1%' AS sample, e.payment_type, e.exact_avg, a.approx_avg,
        ROUND(100 * ABS(a.approx_avg - e.exact_avg)/NULLIF(e.exact_avg,0), 2) AS rel_error_pct
 FROM exact_avg_by_payment e JOIN approx_avg_by_payment_1p a USING (payment_type)
@@ -100,9 +90,7 @@ SELECT '10%', e.payment_type, e.exact_avg, a.approx_avg,
 FROM exact_avg_by_payment e JOIN approx_avg_by_payment_10p a USING (payment_type)
 ORDER BY sample, payment_type;
 
-------------------------------------------------------------
--- Summary metrics per rate
-------------------------------------------------------------
+-- summary metrics per rate
 WITH errs AS (
   SELECT '1%' AS sample, 100 * ABS(a.approx_avg - e.exact_avg)/NULLIF(e.exact_avg,0) AS rel_err
   FROM exact_avg_by_payment e JOIN approx_avg_by_payment_1p a USING (payment_type)

@@ -1,16 +1,12 @@
 SELECT setseed(0.42);
 ANALYZE trips;
 
-------------------------------------------------------------
--- Clean up old objects
-------------------------------------------------------------
+-- clean up old objects
 DROP VIEW  IF EXISTS approx_avg_by_payment_cvopt CASCADE;
 DROP TABLE IF EXISTS trips_cvopt_stats    CASCADE;
 DROP TABLE IF EXISTS trips_cvopt_sample   CASCADE;
 
-------------------------------------------------------------
--- Build the stratified CVOPT sample (≈1%)
-------------------------------------------------------------
+-- build the stratified CVOPT sample (1%ish)
 CREATE TABLE trips_cvopt_sample AS
 WITH
 grp AS (
@@ -52,9 +48,7 @@ WHERE r.rn <= a.n_i;
 CREATE INDEX IF NOT EXISTS trips_cvopt_payment_idx
   ON trips_cvopt_sample(payment_type);
 
-------------------------------------------------------------
--- Precompute per-group stats from CVOPT sample (offline)
-------------------------------------------------------------
+-- precompute per group stats from CVOPT sample (offline)
 CREATE TABLE trips_cvopt_stats AS
 SELECT
   payment_type,
@@ -63,18 +57,14 @@ SELECT
 FROM trips_cvopt_sample
 GROUP BY payment_type;
 
-------------------------------------------------------------
--- CVOPT view (online query reads only this)
-------------------------------------------------------------
+-- cvopt view (online query reads only this)
 CREATE OR REPLACE VIEW approx_avg_by_payment_cvopt AS
 SELECT
   payment_type,
   sum_cvopt / NULLIF(n_cvopt, 0) AS approx_avg
 FROM trips_cvopt_stats;
 
-------------------------------------------------------------
--- Per-group errors
-------------------------------------------------------------
+-- per group errors
 SELECT
   e.payment_type,
   e.exact_avg,
@@ -84,9 +74,7 @@ FROM exact_avg_by_payment e
 JOIN approx_avg_by_payment_cvopt c USING (payment_type)
 ORDER BY e.payment_type;
 
-------------------------------------------------------------
--- Summary error metrics
-------------------------------------------------------------
+-- summary error metrics
 SELECT
   ROUND(AVG(rel_error_pct), 2) AS mean_rel_error_pct,
   ROUND(MAX(rel_error_pct), 2) AS max_rel_error_pct

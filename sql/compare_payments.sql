@@ -1,4 +1,4 @@
--- Compare 1% Bernoulli, CVOPT, and Adaptive CVOPT by payment type
+-- compare bernoulli, CVOPT, and Adaptive CVOPT by payment type
 WITH bern_1p AS (
     SELECT
         payment_type,
@@ -12,7 +12,7 @@ SELECT
     c.cvopt_rel_err_pct,
     a.adaptive_rel_err_pct
 FROM public.adaptive_compare a
-JOIN public.adaptive_compare c USING (payment_type)   -- cvopt_rel_err_pct lives here
+JOIN public.adaptive_compare c USING (payment_type)
 JOIN bern_1p b USING (payment_type)
 JOIN exact_avg_by_payment e USING (payment_type)
 ORDER BY e.payment_type;
