@@ -1,0 +1,4 @@
+"QUERY PLAN"
+"Seq Scan on trips_cvopt_stats  (cost=0.00..22.90 rows=860 width=34) (actual time=0.042..0.047 rows=6 loops=1)"
+"Planning Time: 0.325 ms"
+"Execution Time: 0.063 ms"

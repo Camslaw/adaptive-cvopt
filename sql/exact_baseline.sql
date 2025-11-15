@@ -12,13 +12,3 @@ CREATE OR REPLACE VIEW exact_sum_by_passenger AS
 SELECT passenger_count, SUM(fare_amount) AS exact_sum
 FROM trips
 GROUP BY passenger_count;
-
--- exact AVG by payment type
-SELECT payment_type, exact_avg
-FROM exact_avg_by_payment
-ORDER BY payment_type;
-
--- exact SUM by passenger count
-SELECT passenger_count, exact_sum
-FROM exact_sum_by_passenger
-ORDER BY passenger_count;

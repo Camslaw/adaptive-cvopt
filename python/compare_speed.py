@@ -1,0 +1,1 @@
+# compare exact, bernoulli, cvopt, and adaptive cvopt query speeds

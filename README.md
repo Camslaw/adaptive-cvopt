@@ -26,7 +26,7 @@ After converting the dataset to CSV, open **pgAdmin** and execute all SQL files 
 
 1. **drop.sql**
 2. **schema.sql**
-3. **copy_data.sql**
+3. Now, manually import the csv data file to the trips table. enable headers, and set escape to "
 4. **exact_baseline.sql**
 5. **bernoulli_baseline.sql**
 6. **cvopt_baseline.sql**
